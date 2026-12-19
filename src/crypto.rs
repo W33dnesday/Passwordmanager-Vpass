@@ -10,10 +10,9 @@
 
 use argon2::{Algorithm, Argon2, Params, Version};
 use chacha20poly1305::{
-    aead::{Aead, KeyInit, Payload},
+    aead::{rand_core::RngCore, Aead, KeyInit, OsRng, Payload},
     XChaCha20Poly1305, XNonce,
 };
-use rand::{rngs::OsRng, RngCore};
 use zeroize::Zeroizing;
 
 use crate::error::{Result, VpassError};

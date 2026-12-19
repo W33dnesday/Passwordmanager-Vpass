@@ -20,8 +20,8 @@ use crate::error::{Result, VpassError};
 
 /// 单条密码记录的数据结构
 ///
-/// 派生 `Zeroize` 与 `ZeroizeOnDrop`，确保对象销毁时所有敏感字段在内存中被清零。
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Zeroize, ZeroizeOnDrop)]
+/// 实现 `Zeroize`、`Drop` 与 `ZeroizeOnDrop`，确保对象销毁时所有敏感字段在内存中被清零。
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Entry {
     /// 登录账号或用户名
     pub username: String,
@@ -32,6 +32,30 @@ pub struct Entry {
     /// 条目最后更新的 UTC ISO-8601 时间戳（例如 `2026-12-19T17:45:00Z`）
     pub updated_at: String,
 }
+
+impl Zeroize for Entry {
+    fn zeroize(&mut self) {
+        // 解构全部字段：未来新增字段时编译器会强制提醒补充清零逻辑
+        let Self {
+            username,
+            password,
+            notes,
+            updated_at,
+        } = self;
+        username.zeroize();
+        password.zeroize();
+        notes.zeroize();
+        updated_at.zeroize();
+    }
+}
+
+impl Drop for Entry {
+    fn drop(&mut self) {
+        self.zeroize();
+    }
+}
+
+impl ZeroizeOnDrop for Entry {}
 
 /// 密码库顶层结构，对应解密后的 JSON Payload
 #[derive(Debug, Default, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -390,5 +414,21 @@ mod tests {
         ));
 
         cleanup_temp_vault(&path);
+    }
+
+    /// 验证 `Entry::zeroize` 会清零所有敏感与元数据字段
+    #[test]
+    fn test_entry_zeroize_clears_all_fields() {
+        let mut entry = Entry {
+            username: "user@example.com".to_string(),
+            password: "super_secret_password".to_string(),
+            notes: "secret notes".to_string(),
+            updated_at: "2026-12-19T18:00:00Z".to_string(),
+        };
+        entry.zeroize();
+        assert!(entry.username.is_empty());
+        assert!(entry.password.is_empty());
+        assert!(entry.notes.is_empty());
+        assert!(entry.updated_at.is_empty());
     }
 }
