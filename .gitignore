@@ -1,0 +1,14 @@
+# Rust / Cargo build artifacts
+/target
+**/*.rs.bk
+
+# Encrypted vaults, backups, and temporary files
+*.enc
+*.bak
+*.tmp
+
+# OS / Editor metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

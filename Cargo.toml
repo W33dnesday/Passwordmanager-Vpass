@@ -1,0 +1,23 @@
+[package]
+name = "vpass"
+version = "0.1.0"
+edition = "2021"
+description = "Local-first, zero-trust CLI password manager MVP"
+license = "MIT"
+
+[dependencies]
+# 核心密码学与内存擦除
+argon2 = "0.5"
+chacha20poly1305 = "0.10"
+rand = "0.8"
+zeroize = { version = "1.8", features = ["derive"] }
+
+# 错误处理
+thiserror = "2.0"
+
+# CLI、序列化、交互与剪贴板
+clap = { version = "4.5", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+rpassword = "7.3"
+arboard = "3.4"
